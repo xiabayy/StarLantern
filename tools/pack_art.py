@@ -1,6 +1,7 @@
 """Compile transparent UI thumbnails into a single offline lookup file."""
 from pathlib import Path
 from collections import defaultdict
+SRC=Path(__file__).resolve().parents[1]/'src'
 from PIL import Image
 import json,hashlib,io,zipfile,sys
 
@@ -9,7 +10,7 @@ def build(folder):
     for extra in sorted(folder.glob('supplement*.json')):links.update(json.loads(extra.read_bytes()))
     sources={}
     seen=defaultdict(list)
-    with zipfile.ZipFile(Path(__file__).with_name('art.pack'),'w') as out:
+    with zipfile.ZipFile(SRC/'art.pack','w') as out:
         for key,val in links.items():
             if not val:
                 print('no icon',key)

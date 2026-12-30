@@ -13,6 +13,9 @@ kernel.SetEvent.argtypes=[wt.HANDLE]
 kernel.WaitForSingleObject.argtypes=[wt.HANDLE,wt.DWORD]
 kernel.WaitForSingleObject.restype=wt.DWORD
 testing='--test-pet' in sys.argv
+if testing and __file__:
+    _tests=Path(__file__).resolve().parents[1]/'tests'
+    if _tests.is_dir() and str(_tests) not in sys.path: sys.path.insert(0,str(_tests))
 event=None
 if __name__=='__main__' and not testing:
     resume=len(sys.argv)==3 and sys.argv[1]=='--resume-inventory' and sys.argv[2].isdecimal() and bool(ct.windll.shell32.IsUserAnAdmin())

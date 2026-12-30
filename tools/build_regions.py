@@ -2,7 +2,10 @@
 Run manually with Python in the source directory. No player images are used.
 """
 from concurrent.futures import ThreadPoolExecutor
-import json,math,time
+import json,math,time,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT/"src") not in sys.path: sys.path.insert(0,str(ROOT/"src"))
 import cv2 as cv
 import numpy as np
 from regions import META,BASE,REALMS,LAYERS

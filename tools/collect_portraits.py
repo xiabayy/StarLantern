@@ -3,6 +3,8 @@ import io, json, sys, urllib.parse, urllib.request, time, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from PIL import Image
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT/"src") not in sys.path: sys.path.insert(0,str(ROOT/"src"))
 import growth
 REV='8ba68eb2623e24d6fd782611be32211ecc6ce623'
 BASE='https://raw.githubusercontent.com/yoimiya-kokomi/miao-plugin/'
@@ -28,7 +30,8 @@ def grab(name):
 def pack():
     names=sorted(set('旅行者' if n.endswith('旅行者') else n for n in growth.ORDER)|{'空','荧'})
     with ThreadPoolExecutor(5) as ex:list(ex.map(grab,names))
-    with zipfile.ZipFile('portraits.pack','w',compression=zipfile.ZIP_STORED) as z:
+    packfile=ROOT/'src'/'portraits.pack'
+    with zipfile.ZipFile(packfile,'w',compression=zipfile.ZIP_STORED) as z:
         for el,key in zip('风岩水冰火雷草','anemo geo hydro cryo pyro electro dendro'.split()):
             file=cache.parent/(key+'.png')
             if not file.exists():
@@ -50,7 +53,7 @@ def pack():
                 im.save(buffer,'WEBP',quality=76,method=4,alpha_quality=52)
                 z.writestr(n+'.webp',buffer.getvalue())
         print(len(z.namelist())-7,'of',len(names),flush=True)
-    print(Path('portraits.pack').stat().st_size,flush=True)
+    print(packfile.stat().st_size,flush=True)
 if __name__=='__main__':
     cache=Path(sys.argv[1])
     cache.mkdir(exist_ok=True,parents=True)

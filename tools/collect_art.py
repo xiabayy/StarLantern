@@ -5,6 +5,8 @@ import urllib.parse,concurrent.futures, re,io,json,sys,time,tarfile,urllib.reque
 from pathlib import Path
 from PIL import Image
 from collections import Counter
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT/'src') not in sys.path: sys.path.insert(0,str(ROOT/'src'))
 import growth as db
 
 def index(file):

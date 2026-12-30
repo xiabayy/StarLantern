@@ -8,6 +8,44 @@
 
 ---
 
+## 桌面小狐狸 · 星灯
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/fox/snow-idle.webp" alt="奶油白狐 星灯" width="200"><br>
+      <b>奶油白狐（默认）</b><br>
+      青绿色围巾 · 星星奖章 · 耳尖小叶子
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/fox/ember-idle.webp" alt="枫叶赤狐 星灯" width="200"><br>
+      <b>枫叶赤狐</b><br>
+      橙红毛色 · 青蓝围巾 · 暖色眼睛
+    </td>
+  </tr>
+</table>
+
+> 想亲手玩一玩？把仓库克隆或下载到本地后，用浏览器打开 [`docs/fox-demo.html`](docs/fox-demo.html) 即可离线互动：靠近挥手、摸头、逗尾巴、喂饼、换毛色、拎起来拖动、打盹叫醒，右键还有和客户端一致的「外观与互动」菜单。素材来自 `docs/fox/`，由 `src/foxart.py` 逐帧绘制导出。
+
+### 和星灯互动
+
+| 互动 | 星灯的反应 |
+| --- | --- |
+| 鼠标在附近移动 | 眼睛跟着鼠标看；鼠标靠近时会主动挥挥爪（32 秒冷却） |
+| 单击身体 | 跳一下打招呼；在客户端里同时打开/收起对话卡片 |
+| 按住头顶约半秒，或在头顶来回轻轻划 | 眯眼笑、冒出爱心：**摸摸脑袋** |
+| 点它右后侧的尾巴 | 尾巴乱摇、笑得眯眼：**逗逗尾巴** |
+| 按住拖动 | 被拎起来（晃脚、耷拉耳朵），松手“咚”地落地，并记住新位置 |
+| 鼠标悬停在它身上 | 出现快捷按钮条：**喂饼** / **换毛色** / **打盹·叫醒** |
+| 右键点击 | 「外观与互动」菜单：奶油白狐 / 枫叶赤狐、喂一块烤饼、摸摸脑袋、挥挥爪、逗逗尾巴、打盹 / 叫醒、减少待机动作 |
+| 喂一块烤饼 | 捧着烤饼啃、冒小心心和碎屑 |
+| 闲置约 85 秒不理会 | 自己趴下打盹（飘 Z 字），点一下会醒来挥爪 |
+| 拖动、换毛色、减少待机动作 | 外观与“减少待机动作”偏好保存在本机 `fox-style.json`；位置也会记住 |
+
+小狐狸完全由代码实时绘制（`src/foxart.py`，贝塞尔路径分层，无外部立绘素材），动作状态机与手势判定在 `src/foxmotion.py`，窗口与鼠标事件在 `src/pet.py`。
+
+---
+
 ## 界面预览
 
 | 桌面聊天 | 宝箱地图 | 圣遗物鉴定 |
@@ -25,11 +63,11 @@
 - **语音对话**：基于 SenseVoice 的本地语音输入（`sounddevice` + fbank）。
 - **圣遗物 / 配装 / 养成手记**：单件鉴定、套装推荐、配队攻略、至冬队伍 7.3、深渊实战库、材料仓库与背包自动扫描。
 - **UID 展柜与祈愿分析**：展柜查询、祈愿记录同步与抽卡预算/分析。
-- **桌面小狐狸**：分层绘制、鼠标手势、动作与外观偏好；桌宠和游戏内卡片共享聊天记录。
+- **桌面小狐狸**：两套毛色、鼠标手势、喂饼/摸摸/逗尾巴/打盹等互动，桌宠和游戏内卡片共享聊天记录。
 
 ---
 
-## 环境要求
+## 快速开始
 
 - Windows 10/11（依赖 `windows-capture` 抓取窗口，Tk 桌面界面）
 - Python 3.11+（开发环境为 Python 3.13 / 3.14）
@@ -37,12 +75,21 @@
 
 ```powershell
 python -m pip install -r requirements.txt
-python -B pet.py
+python -B src\pet.py
 ```
 
-源码直接启动后，关闭星灯再打包：
+运行单元测试（在仓库根目录执行）：
 
 ```powershell
+$env:PYTHONPATH = ".\src;.\tests"
+python -B -m unittest -q test_guides test_geo test_regions test_growth
+python -B tests\check_region_huds.py
+```
+
+关闭源码启动的星灯后打包（在 `src` 目录执行）：
+
+```powershell
+Set-Location .\src
 python -m PyInstaller --noconfirm StarLantern.spec
 Copy-Item -LiteralPath .\星灯人设.md -Destination .\dist\星灯人设.md
 ```
@@ -57,9 +104,9 @@ Copy-Item -LiteralPath .\星灯人设.md -Destination .\dist\星灯人设.md
 | `speech\` | SenseVoice 2024-07-17 int8 语音识别模型（model.int8.onnx、tokens.txt 等） | [sherpa-onnx 模型页面](https://k2-fsa.github.io/sherpa/onnx/sense-voice/pretrained.html) |
 | `surface-v1\` | 提瓦特地表定位索引（xy.npy、z.npy、proj.npz、rc.idx） | 本机生成 |
 
-`regions.npz`（六张独立地下/区域地图的定位索引）随仓库提供，不含个人截图。更新底图后可运行 `python build_regions.py` 重新生成，需要联网。
+`src/regions.npz`（六张独立地下/区域地图的定位索引）随仓库提供，不含个人截图。更新底图后可运行 `python tools/build_regions.py` 重新生成（写入 `src/regions.npz`），需要联网。
 
-运行数据（`illustrations.db` 攻略图片缓存、`treasure.db` 收集标记、聊天记录等）保存在 `%LOCALAPPDATA%\QuestLantern`，不会写进仓库；除按需请求米游社点位信息与图片外，不上传截图和聊天内容。
+运行数据（`illustrations.db` 攻略图片缓存、`treasure.db` 收集标记、聊天记录、`fox-style.json` 等）都保存在 `%LOCALAPPDATA%\QuestLantern`，不会写进仓库；除按需请求米游社点位信息与图片外，不上传截图和聊天内容。
 
 ---
 
@@ -76,47 +123,45 @@ Copy-Item -LiteralPath .\星灯人设.md -Destination .\dist\星灯人设.md
 
 ---
 
-## 目录与代码分工
+## 仓库结构
 
-| 模块 | 职责 |
-| --- | --- |
-| `pet.py`、`star.py` | 启动桌宠和 Tk 主循环，处理快捷键、界面事件和本地模型 |
-| `foxart.py`、`foxmotion.py` | 桌宠分层绘制、鼠标手势、动作和外观偏好 |
-| `daylight.py`、`atelier.py`、`companion_ui.py` | 浅色样式、按钮、角色列表、养成手记与桌面视图 |
-| `gamechat.py`、`gameview.py`、`desktop_card.py` | 桌面/游戏内聊天卡片与不抢焦点的游戏提示窗 |
-| `shot.py`、`pipeline.py` | 抓取游戏窗口，串行调度小地图识别与文字识别 |
-| `miniloc.py`、`nearby.py`、`regions.py`、`build_regions.py` | 小地图边框与 SIFT 特征定位、区域/楼层判定、附近点位查询 |
-| `vision.py`、`localvl.py` | OCR 与本地视觉模型（Qwen3-VL）识别任务/地名 |
-| `guidebook.py`、`guideview.py`、`fieldmap.py`、`maptiles.py` | 图文攻略拉取与展示、游戏浮窗地图、底图瓦片 |
-| `treasure.py`、`chart.py` | 宝箱地图、收集状态 SQLite |
-| `relic.py`、`relic_single.py`、`relic_board.py`、`relic_sheet.py` | 圣遗物鉴定、配装与看板 |
-| `bag_scan.py`、`bag_ui.py`、`bag_vision.py`、`stock.py`、`stock_ui.py` | 背包自动扫描与材料仓库 |
-| `showcase.py`、`wishes.py`、`wish_sync.py`、`wish_screen.py`、`uid_scan.py`、`chart.py` | UID 展柜与祈愿分析 |
-| `speech_input.py`、`voice_ui.py` | 语音输入与界面 |
-| `shortcuts.py`、`growth.py`、`guide_data.json` | 快捷键注册、养成数据与攻略资料 |
-| `test_*.py` | 单元测试（`python -B -m unittest -q test_xxx`） |
-
-更完整的架构说明见 [架构说明.md](架构说明.md)，角色口吻设定见 [星灯人设.md](星灯人设.md)。
-
----
-
-## 测试
-
-```powershell
-python -B -m unittest -q test_guides test_geo test_regions test_growth
+```text
+StarLantern/
+├── README.md              项目说明
+├── LICENSE                MIT 许可（项目自有代码）
+├── requirements.txt       Python 依赖
+├── src/                   运行时代码 + 随程序打包的数据包 / 图鉴 / 配置
+│   ├── pet.py  star.py    入口：桌面小狐狸窗口与 Tk 主循环
+│   ├── foxart.py  foxmotion.py  小狐狸绘制与手势状态机
+│   ├── miniloc.py  nearby.py  regions.py  小地图定位与附近点位
+│   ├── gamechat.py  gameview.py  guideview.py  ...
+│   ├── *.json  *.pack  *.npz  *.png  随包数据（图鉴、图片包、定位索引等）
+│   ├── 星灯人设.md        角色口吻与台词设定（运行时读取）
+│   └── StarLantern.spec   PyInstaller 打包配置
+├── tests/                 单元测试与手动界面检查脚本（test_*.py、check_*.py）
+├── tools/                 离线数据重建 / 采集脚本（不参与运行）
+│   ├── build_regions.py   重建区域定位索引
+│   ├── collect_art.py  pack_art.py  collect_portraits.py  重建图片包
+│   ├── refresh_abyss.py  import_reference.py  export_archive.py  资料维护
+├── docs/                  文档、截图与互动演示
+│   ├── 架构说明.md        完整架构、数据边界与各模块职责
+│   ├── screenshots/       界面截图
+│   ├── fox/               小狐狸动作 WebP 素材 + 生成脚本 build_assets.py
+│   └── fox-demo.html      浏览器里的可互动演示
+└── licenses/              第三方许可文件（genshin-db、miao-plugin 等）
 ```
 
-其余 `test_*.py` 覆盖背包、配队界面、对话、寻宝、地图、语音、展柜、祈愿同步等模块，可按需单独运行。
+运行时模块按扁平结构互相导入，并和它读取的数据文件（`atlas.json`、`regions.npz`、`art.pack`、`星灯人设.md` 等）放在同一目录 `src/` 下；移动文件时请保持它们在同一目录。完整模块分工见 [docs/架构说明.md](docs/架构说明.md)，角色口吻设定见 [src/星灯人设.md](src/星灯人设.md)。
 
 ---
 
 ## 第三方数据与许可
 
-- 角色/武器/圣遗物/材料名称与图标索引：[genshin-db](https://github.com/theBowja/genshin-db)（许可见 `genshin-db-LICENSE.txt`）
-- 装备与材料图标：米哈游公开图片、[miao-plugin](https://github.com/yoimiya-kokomi/miao-plugin)（`miao-plugin-LICENSE.txt`）、原神 Wiki、[genshindev](https://github.com/genshindev/api)
-- 窗口捕获：[windows-capture](https://github.com/NiiightmareXD/windows-capture)（`windows_capture_LICENSE.txt`）
-- 语音特征：[kaldi-native-fbank](https://github.com/csukuangfj/kaldi-native-fbank)（`fbank-LICENSE.txt`）
-- 音频：[sounddevice](https://github.com/spatialaudio/python-sounddevice)（`sounddevice-LICENSE.txt`）
+- 角色/武器/圣遗物/材料名称与图标索引：[genshin-db](https://github.com/theBowja/genshin-db)（许可见 [`licenses/genshin-db-LICENSE.txt`](licenses/genshin-db-LICENSE.txt)）
+- 装备与材料图标：米哈游公开图片、[miao-plugin](https://github.com/yoimiya-kokomi/miao-plugin)（[`licenses/miao-plugin-LICENSE.txt`](licenses/miao-plugin-LICENSE.txt)）、原神 Wiki、[genshindev](https://github.com/genshindev/api)
+- 窗口捕获：[windows-capture](https://github.com/NiiightmareXD/windows-capture)（[`licenses/windows_capture_LICENSE.txt`](licenses/windows_capture_LICENSE.txt)）
+- 语音特征：[kaldi-native-fbank](https://github.com/csukuangfj/kaldi-native-fbank)（[`licenses/fbank-LICENSE.txt`](licenses/fbank-LICENSE.txt)）
+- 音频：[sounddevice](https://github.com/spatialaudio/python-sounddevice)（[`licenses/sounddevice-LICENSE.txt`](licenses/sounddevice-LICENSE.txt)）
 
 游戏内图像、角色与名称的权利归原权利人所有，本项目仅作学习交流用途。
 

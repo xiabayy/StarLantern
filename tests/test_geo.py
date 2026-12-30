@@ -67,8 +67,8 @@ class Geometry(unittest.TestCase):
             self.assertEqual(rewards('机关',888,note),[])
     def test_regression(self):
         import json
-        from pathlib import Path
-        rows=json.loads(Path(__file__).with_name('atlas.json').read_bytes())['rows']
+        from regions import BASE as SRC
+        rows=json.loads((SRC/'atlas.json').read_bytes())['rows']
         atlas=SimpleNamespace(done={'2-86039','2-86065','2-86075','2-86076'},rows=rows)
         expected={'2-86039':('2-87748',43),'2-86065':('2-87746',49),'2-86075':('2-86100',17),'2-86076':('2-86148',83)}
         for row in rows:

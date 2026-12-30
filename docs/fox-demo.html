@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星灯 · 桌面小狐狸互动演示</title>
+<style>
+  :root{
+    --ivory:#fff9ea; --paper:#fffdf6; --ink:#493337; --dim:#8a7368;
+    --teal:#3f9b8d; --teal-dark:#235b5d; --mint:#d9efe5; --gold:#e49536;
+    --edge:#e8d9c4; --rose:#f47573;
+    --fox:200px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    min-height:100vh; color:var(--ink);
+    font-family:"Microsoft YaHei UI","PingFang SC","Noto Sans SC","Segoe UI",sans-serif;
+    background:
+      radial-gradient(circle at 12% 16%, rgba(255,224,149,.35) 0 2px, transparent 3px),
+      radial-gradient(circle at 84% 12%, rgba(255,224,149,.45) 0 2.5px, transparent 4px),
+      radial-gradient(circle at 72% 78%, rgba(131,215,184,.35) 0 2px, transparent 3px),
+      radial-gradient(circle at 22% 82%, rgba(255,224,149,.3) 0 2px, transparent 3px),
+      linear-gradient(180deg,#fffaf0 0%,#fdf3e0 100%);
+    background-attachment:fixed;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:22px 18px 40px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
+  header.top h1{font-size:22px;margin:0;letter-spacing:.5px}
+  header.top h1 .star{color:var(--gold)}
+  header.top p{margin:4px 0 0;color:var(--dim);font-size:13px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--ivory);border:1px solid var(--edge);color:var(--teal-dark);border-radius:999px;padding:5px 12px;font-size:12px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+  @media (max-width:900px){.layout{grid-template-columns:1fr}}
+
+  .stage-card{
+    position:relative;background:var(--paper);border:1px solid var(--edge);border-radius:22px;
+    box-shadow:0 12px 30px rgba(105,76,52,.10), inset 0 0 0 6px #fffdf8;
+    overflow:hidden;
+  }
+  .stage{
+    position:relative;height:560px;min-height:420px;overflow:hidden;touch-action:none;
+    background:
+      radial-gradient(ellipse 70% 55% at 78% 88%, rgba(131,215,184,.18), transparent 70%),
+      radial-gradient(ellipse 55% 45% at 18% 16%, rgba(255,213,137,.20), transparent 70%);
+  }
+  @media (max-width:640px){.stage{height:480px}}
+  .stage .deco{position:absolute;pointer-events:none;user-select:none;color:#f2c35d;opacity:.75}
+  .stage .deco.s1{left:8%;top:14%;font-size:26px}
+  .stage .deco.s2{left:18%;top:34%;font-size:14px;opacity:.55}
+  .stage .deco.s3{right:12%;top:12%;font-size:20px}
+  .stage .deco.s4{left:52%;top:58%;font-size:13px;opacity:.5}
+  .stage .hintbox{
+    position:absolute;left:18px;top:16px;max-width:min(300px,52%);
+    background:rgba(255,249,234,.86);border:1px dashed var(--edge);border-radius:14px;
+    padding:9px 12px;font-size:12px;line-height:1.65;color:#6e5a50;pointer-events:none
+  }
+  .stage .hintbox b{color:var(--teal-dark)}
+
+  .fox{
+    position:absolute;left:0;top:0;width:var(--fox);height:var(--fox);
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;
+    transition:filter .15s;
+  }
+  .fox:focus-visible{filter:drop-shadow(0 0 0 3px rgba(63,155,141,.45)) drop-shadow(0 0 10px rgba(63,155,141,.4))}
+  .fox.dragging{cursor:grabbing}
+  .fox img{width:100%;height:100%;display:block;pointer-events:none;filter:drop-shadow(0 8px 10px rgba(93,66,48,.16))}
+  .fox .badge{
+    position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);
+    min-width:78px;text-align:center;padding:3px 14px;border-radius:999px;
+    background:var(--ivory);border:1px solid var(--edge);color:var(--gold);
+    font-weight:700;font-size:13px;letter-spacing:2px;pointer-events:none;
+    box-shadow:0 2px 6px rgba(105,76,52,.08)
+  }
+  .fox .bubble{
+    position:absolute;left:50%;bottom:calc(100% - 22px);transform:translateX(-50%) translateY(6px);
+    width:max-content;max-width:min(280px,70vw);background:#fff;border:1.5px solid var(--ink);
+    border-radius:16px;padding:8px 13px;font-size:14px;line-height:1.55;color:var(--ink);
+    box-shadow:0 6px 16px rgba(73,51,55,.12);opacity:0;pointer-events:none;
+    transition:opacity .18s ease, transform .18s ease;z-index:5
+  }
+  .fox .bubble::after{
+    content:"";position:absolute;left:50%;bottom:-8px;width:12px;height:12px;background:#fff;
+    border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);
+    transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:3px
+  }
+  .fox .bubble.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .fox .bar{
+    position:absolute;left:50%;bottom:-38px;transform:translateX(-50%);
+    display:flex;gap:6px;opacity:0;pointer-events:none;transition:opacity .15s ease;z-index:6
+  }
+  .fox:hover .bar,.fox:focus-within .bar,.fox.bar-open .bar{opacity:1;pointer-events:auto}
+  .fox .bar button{
+    border:1px solid var(--edge);background:var(--ivory);color:var(--teal-dark);
+    font:inherit;font-size:12px;font-weight:700;border-radius:9px;padding:4px 9px;cursor:pointer;
+    box-shadow:0 2px 5px rgba(105,76,52,.10);white-space:nowrap
+  }
+  .fox .bar button:hover{background:var(--mint)}
+
+  .menu{
+    position:fixed;z-index:50;min-width:196px;padding:6px;border-radius:12px;
+    background:#fffdf8;border:1px solid var(--edge);box-shadow:0 12px 28px rgba(73,51,55,.18);
+    display:none;font-size:13px
+  }
+  .menu.open{display:block}
+  .menu .group-label{font-size:11px;color:var(--dim);padding:4px 10px 2px;letter-spacing:1px}
+  .menu button{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border:0;background:transparent;color:var(--ink);font:inherit;text-align:left;
+    padding:6px 10px;border-radius:8px;cursor:pointer
+  }
+  .menu button:hover,.menu button:focus-visible{background:var(--mint);outline:none}
+  .menu button .mark{color:var(--teal);font-weight:700;font-size:12px;min-width:16px;text-align:right}
+  .menu .sep{height:1px;background:var(--edge);margin:5px 6px}
+
+  .side{display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--paper);border:1px solid var(--edge);border-radius:18px;padding:14px 16px}
+  .card h2{margin:0 0 8px;font-size:15px;color:var(--teal-dark);letter-spacing:.5px}
+  .card ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:7px}
+  .card li{font-size:12.5px;line-height:1.55;color:#5d4a43;display:flex;gap:8px}
+  .card li .k{flex:0 0 auto;color:var(--teal-dark);font-weight:700;min-width:74px}
+  .card p{margin:0;font-size:12px;line-height:1.7;color:#6e5a50}
+  .card a{color:var(--teal-dark)}
+  .note{margin-top:10px;padding:12px 16px;border-radius:14px;background:rgba(255,249,234,.75);border:1px solid var(--edge);font-size:12px;color:#6e5a50;line-height:1.7}
+  .note b{color:var(--teal-dark)}
+  .msg-center{text-align:center;margin-top:14px;font-size:12px;color:var(--dim)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1><span class="star">✦</span> 星灯 · 桌面小狐狸互动演示</h1>
+      <p>住在桌面右下角的原神小狐狸向导。下面的动作帧由项目里的 <b>foxart.py</b> 逐帧绘制导出，真实桌宠在 Windows 客户端由 Tk 实时绘制并跟随鼠标。</p>
+    </div>
+    <span class="pill">非官方同人 · 仅供学习交流</span>
+  </header>
+
+  <div class="layout">
+    <section class="stage-card" aria-label="小狐狸互动舞台">
+      <div class="stage" id="stage">
+        <span class="deco s1">✦</span><span class="deco s2">✦</span>
+        <span class="deco s3">✧</span><span class="deco s4">✦</span>
+        <div class="hintbox">
+          <b>试试看：</b>把鼠标靠近它、点它、摸脑袋、逗尾巴、拎起来拖动，或者右键点它打开「外观与互动」。
+        </div>
+        <div class="fox" id="fox" tabindex="0" role="button" aria-label="星灯小狐狸，按回车或空格聊天，右键打开外观与互动菜单">
+          <div class="bubble" id="bubble" role="status" aria-live="polite"></div>
+          <img id="foxImg" alt="星灯：桌面小狐狸" draggable="false">
+          <div class="badge">星灯</div>
+          <div class="bar" id="bar" aria-label="快捷操作">
+            <button type="button" data-act="eat">喂饼</button>
+            <button type="button" data-act="coat">换毛色</button>
+            <button type="button" data-act="rest">打盹</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h2>怎么和它玩</h2>
+        <ul>
+          <li><span class="k">靠近</span><span>鼠标移到附近，它会看向你并挥挥爪（开发版 32 秒冷却）。</span></li>
+          <li><span class="k">单击</span><span>跳一下打个招呼，在客户端里会打开和星灯的聊天卡片。</span></li>
+          <li><span class="k">摸脑袋</span><span>按住头顶半秒，或在头顶来回轻轻划动。</span></li>
+          <li><span class="k">逗尾巴</span><span>点它右后侧的尾巴。</span></li>
+          <li><span class="k">拖动</span><span>拎着它放到舞台任意位置，松手会稳稳落地。</span></li>
+          <li><span class="k">快捷条</span><span>鼠标悬停时出现：喂饼、换毛色、打盹 / 叫醒。</span></li>
+          <li><span class="k">右键菜单</span><span>外观与互动：奶油白狐 / 枫叶赤狐、喂一块烤饼、摸摸脑袋、挥挥爪、逗逗尾巴、打盹 / 叫醒、减少待机动作。</span></li>
+          <li><span class="k">待机</span><span>85 秒没人理它会自己打盹，点一下就会醒来。</span></li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>和真实桌宠的关系</h2>
+        <p>本页只演示外观与互动逻辑：<b>src/foxart.py</b> 负责绘制（贝塞尔路径分层画出的奶油白狐与枫叶赤狐），<b>src/foxmotion.py</b> 负责手势和动作状态机。真实桌宠还会用瞳孔跟随鼠标视线、在游戏内显示不抢焦点的提示卡、语音聊天与寻宝。</p>
+        <div class="note">外观与「减少待机动作」偏好会像客户端里的 fox-style.json 一样，保存在本浏览器的 localStorage。</div>
+      </div>
+    </aside>
+  </div>
+  <div class="msg-center">星灯 StarLantern · 素材生成脚本：docs/fox/build_assets.py</div>
+</div>
+
+<div class="menu" id="menu" role="menu" aria-label="外观与互动">
+  <div class="group-label">外观与互动</div>
+  <button type="button" role="menuitemradio" data-coat="snow" aria-checked="true"><span>奶油白狐</span><span class="mark"></span></button>
+  <button type="button" role="menuitemradio" data-coat="ember" aria-checked="false"><span>枫叶赤狐</span><span class="mark"></span></button>
+  <div class="sep"></div>
+  <button type="button" role="menuitem" data-act="eat"><span>喂一块烤饼</span><span class="mark"></span></button>
+  <button type="button" role="menuitem" data-act="pat"><span>摸摸脑袋</span><span class="mark"></span></button>
+  <button type="button" role="menuitem" data-act="wave"><span>挥挥爪</span><span class="mark"></span></button>
+  <button type="button" role="menuitem" data-act="tickle"><span>逗逗尾巴</span><span class="mark"></span></button>
+  <button type="button" role="menuitem" data-act="rest"><span id="restLabel">打盹 / 叫醒</span><span class="mark"></span></button>
+  <div class="sep"></div>
+  <button type="button" role="menuitemcheckbox" data-act="quiet" aria-checked="false"><span>减少待机动作</span><span class="mark"></span></button>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  const stage  = document.getElementById('stage');
+  const fox    = document.getElementById('fox');
+  const img    = document.getElementById('foxImg');
+  const bubble = document.getElementById('bubble');
+  const menu   = document.getElementById('menu');
+  const restLabel = document.getElementById('restLabel');
+
+  const DESIGN = 200;                 // foxart 设计坐标 200×200
+  const DURATION = {wave:1550, eat:2700, hop:1050, pat:1650, tickle:1300, land:620};
+  const LOOPS = new Set(['idle','sleep','drag']);
+  const STORE_KEY = 'starlantern-fox-style';
+  const IDLE_MS = 85000;              // 与客户端一致的待机打盹时间
+  const NEAR_R = 123;                 // 设计坐标里"靠近"的半径
+  const WAVE_COOLDOWN = 32000;
+
+  let style = {coat:'snow', quiet:false};
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+    if(saved && typeof saved === 'object'){
+      style.coat = saved.coat === 'ember' ? 'ember' : 'snow';
+      style.quiet = saved.quiet === true;
+    }
+  }catch(_){}
+
+  let action = 'idle';               // idle | sleep | drag | wave | pat | ...
+  let asleep = false;
+  let actionTimer = null;
+  let bubbleTimer = null;
+  let holdTimer = null;
+  let held = false;                  // 按住头部触发摸摸
+  let lastWave = 0;
+  let lastActive = Date.now();
+  let near = false;
+  let stroke = {dist:0, lastT:0, x:0, y:0};
+  let drag = null;
+
+  const LINES = {
+    hello: [
+      '旅行者，咱们出发吧！烤饼带了两块，给你留了大的。',
+      '我是星灯，咱们小队的狐狸向导！这枚星星是「认路第一名」的奖章。谁颁的？嘿嘿，我自己。',
+      '迷路了？先告诉我附近有什么地标，星灯只提示一个方向。',
+      '前面宝箱锁扣一响，我就知道好日子来了！',
+      '走累啦？咱们歇一会儿，星灯帮你看着路。'
+    ],
+    pat: ['嘿嘿，摸头可以，别把耳朵揉歪啦。', '咕……再摸一下也不是不行。', '轻点轻点，星星奖章可别碰掉啦！'],
+    tickle: ['哈哈——尾巴不能逗，会痒的！', '别、别挠尾巴！星灯认路会分心的！'],
+    eat: ['烤饼！最大那块给你留着呢。', '唔姆……真香，咱们一人一半。'],
+    sleep: ['呼……星灯就打一小会儿盹……', '唔……烤饼……再吃一块……'],
+    wake: ['唔——我醒着呢，一直在认路！', '我没睡！刚才是在闭眼想路线。'],
+    wave: ['这边这边，星灯给你带路！', '旅行者，需要星灯帮忙吗？'],
+    land: ['落地稳稳的！', '嘿咻——放这儿看得更清楚。'],
+    coatSnow: ['换上奶油白狐，出发！', '奶油白毛，和雪地很配吧？'],
+    coatEmber: ['枫叶赤狐，暖和！', '换上赤狐毛色，烤饼都更香了。']
+  };
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  function assetUrl(coat, name){
+    if(name === 'still') return `fox/${coat}-idle-still.png`;
+    return `fox/${coat}-${name}.webp`;
+  }
+  function setImage(name){
+    const key = (name === 'idle' && style.quiet) ? 'still' : name;
+    const src = assetUrl(style.coat, key);
+    if(img.getAttribute('src') !== src) img.src = src;
+  }
+  function showBubble(text, ms){
+    bubble.textContent = text;
+    bubble.classList.add('show');
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => bubble.classList.remove('show'), ms || 3600);
+  }
+  function hideBubble(){
+    clearTimeout(bubbleTimer);
+    bubble.classList.remove('show');
+  }
+  function saveStyle(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(style)); }catch(_){}
+  }
+  function updateMenu(){
+    menu.querySelectorAll('[data-coat]').forEach(b => {
+      const on = b.dataset.coat === style.coat;
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      b.querySelector('.mark').textContent = on ? '●' : '';
+    });
+    const quietBtn = menu.querySelector('[data-act="quiet"]');
+    quietBtn.setAttribute('aria-checked', style.quiet ? 'true' : 'false');
+    quietBtn.querySelector('.mark').textContent = style.quiet ? '✓' : '';
+    restLabel.textContent = (asleep || action === 'sleep') ? '叫醒' : '打盹 / 叫醒';
+    const restBar = document.querySelector('#bar [data-act="rest"]');
+    restBar.textContent = (asleep || action === 'sleep') ? '叫醒' : '打盹';
+  }
+
+  function stopTimer(){ clearTimeout(actionTimer); actionTimer = null; }
+
+  function toIdle(){
+    stopTimer();
+    asleep = false;
+    action = 'idle';
+    setImage('idle');
+    lastActive = Date.now();
+    updateMenu();
+  }
+
+  function play(name, opts){
+    const o = opts || {};
+    stopTimer();
+    if(name === 'drag' || name === 'sleep'){
+      action = name;
+      setImage(name);
+      if(name === 'sleep'){ asleep = true; }
+      updateMenu();
+      return;
+    }
+    action = name;
+    asleep = false;
+    setImage(name);
+    updateMenu();
+    lastActive = Date.now();
+    actionTimer = setTimeout(() => {
+      // 落地后先回到站立，不再额外弹提示
+      toIdle();
+    }, o.ms || DURATION[name] || 1200);
+  }
+
+  function sleep(){
+    if(action === 'drag') return;
+    stopTimer();
+    action = 'sleep';
+    asleep = true;
+    setImage('sleep');
+    updateMenu();
+    showBubble(pick(LINES.sleep));
+  }
+
+  function wake(){
+    if(!asleep && action !== 'sleep') return;
+    play('wave');
+    showBubble(pick(LINES.wake));
+  }
+
+  function rest(){
+    if(asleep || action === 'sleep') wake(); else sleep();
+  }
+
+  function feed(){
+    play('eat');
+    showBubble(pick(LINES.eat));
+  }
+
+  function pat(){
+    play('pat');
+    showBubble(pick(LINES.pat));
+  }
+
+  function tickle(){
+    play('tickle');
+    showBubble(pick(LINES.tickle));
+  }
+
+  function wave(){
+    play('wave');
+    showBubble(pick(LINES.wave));
+  }
+
+  function setCoat(coat){
+    if(coat === style.coat) return;
+    style.coat = coat;
+    saveStyle();
+    stopTimer();
+    asleep = false;
+    action = 'idle';
+    lastActive = Date.now();
+    setImage('idle');
+    play('hop');
+    showBubble(pick(coat === 'ember' ? LINES.coatEmber : LINES.coatSnow));
+    updateMenu();
+    preloadCoat(coat);
+  }
+  function switchCoat(){ setCoat(style.coat === 'snow' ? 'ember' : 'snow'); }
+
+  function setQuiet(on){
+    style.quiet = !!on;
+    saveStyle();
+    if(style.quiet && asleep){ asleep = false; action = 'idle'; stopTimer(); setImage('idle'); }
+    else if(style.quiet && action === 'idle'){ setImage('idle'); }
+    else if(!style.quiet && action === 'idle'){ setImage('idle'); }
+    updateMenu();
+  }
+
+  function hello(){
+    if(asleep || action === 'sleep'){
+      play('wave');
+      showBubble(pick(LINES.wake));
+      return;
+    }
+    play('hop');
+    showBubble(pick(LINES.hello));
+  }
+
+  // ---------- 坐标换算（以 200×200 设计坐标判断点击区域） ----------
+  function localPoint(e){
+    const r = fox.getBoundingClientRect();
+    return {x:(e.clientX - r.left) * DESIGN / r.width, y:(e.clientY - r.top) * DESIGN / r.height};
+  }
+  function isHead(p){ return p.x > 34 && p.x < 140 && p.y > 27 && p.y < 76; }
+  function isTail(p){ return p.x > 146 && p.y > 75 && p.y < 165; }
+
+  // ---------- 位置与拖动 ----------
+  function clampPos(x, y){
+    const w = fox.offsetWidth || 200, h = fox.offsetHeight || 200;
+    const maxX = Math.max(0, stage.clientWidth - w);
+    const maxY = Math.max(64, stage.clientHeight - h - 44);
+    return {x: Math.min(Math.max(0, x), maxX), y: Math.min(Math.max(64, y), maxY)};
+  }
+  function place(x, y){
+    const p = clampPos(x, y);
+    fox.style.left = p.x + 'px';
+    fox.style.top  = p.y + 'px';
+  }
+  function initialPlace(){
+    const w = fox.offsetWidth || 200, h = fox.offsetHeight || 200;
+    place(stage.clientWidth - w - 34, stage.clientHeight - h - 44);
+  }
+
+  // ---------- 鼠标/触控事件 ----------
+  function clearHold(){
+    clearTimeout(holdTimer);
+    holdTimer = null;
+  }
+
+  fox.addEventListener('pointerdown', e => {
+    if(e.button !== undefined && e.button !== 0) return;
+    if(e.target.closest('.bar')) return;
+    closeMenu();
+    const p = localPoint(e);
+    const sx = e.clientX, sy = e.clientY;
+    const startLeft = parseFloat(fox.style.left) || 0;
+    const startTop  = parseFloat(fox.style.top) || 0;
+    const sr = stage.getBoundingClientRect();
+    drag = {
+      id: e.pointerId, sx, sy, startLeft, startTop,
+      grabX: sx - sr.left - startLeft, grabY: sy - sr.top - startTop,
+      moved: false, t: Date.now()
+    };
+    try{ fox.setPointerCapture(e.pointerId); }catch(_){}
+    lastActive = Date.now();
+    held = false;
+    clearHold();
+    // 按住头顶半秒 = 摸摸
+    if(isHead(p) && !asleep && action !== 'sleep'){
+      holdTimer = setTimeout(() => {
+        if(drag && !drag.moved){ held = true; pat(); }
+      }, 500);
+    }
+    e.preventDefault();
+  });
+
+  fox.addEventListener('pointermove', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+    if(!drag.moved && Math.hypot(dx, dy) >= 5){
+      drag.moved = true;
+      clearHold();
+      fox.classList.add('dragging');
+      play('drag');
+    }
+    if(drag.moved){
+      const sr = stage.getBoundingClientRect();
+      place(e.clientX - sr.left - drag.grabX, e.clientY - sr.top - drag.grabY);
+    }
+  });
+
+  function endDrag(e){
+    if(!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    clearHold();
+    fox.classList.remove('dragging');
+    try{ fox.releasePointerCapture(e.pointerId); }catch(_){}
+    if(d.moved){
+      play('land');
+      showBubble(pick(LINES.land), 2200);
+      return;
+    }
+    // 没有拖动，按点击位置判定
+    const p = localPoint(e);
+    if(held){ held = false; return; }        // 长按已触发摸摸
+    if(isTail(p)){ tickle(); return; }
+    if(asleep || action === 'sleep'){ wake(); return; }
+    play('hop');
+    showBubble(pick(LINES.hello));
+  }
+  fox.addEventListener('pointerup', endDrag);
+  fox.addEventListener('pointercancel', e => {
+    if(!drag || e.pointerId !== drag.id) return;
+    drag = null; clearHold(); fox.classList.remove('dragging');
+    toIdle();
+  });
+
+  // 在头顶轻轻来回划动也能摸摸
+  fox.addEventListener('pointermove', e => {
+    if(drag && drag.moved) return;
+    lastActive = Date.now();
+    const p = localPoint(e);
+    if(!isHead(p) || asleep || action === 'sleep'){ stroke = {dist:0, lastT:0, x:0, y:0}; return; }
+    const now = performance.now();
+    if(stroke.lastT && now - stroke.lastT < 380){
+      stroke.dist += Math.hypot(p.x - stroke.x, p.y - stroke.y);
+    }else{
+      stroke.dist = 0;
+    }
+    stroke.lastT = now; stroke.x = p.x; stroke.y = p.y;
+    if(stroke.dist > 72){
+      stroke = {dist:0, lastT:0, x:0, y:0};
+      pat();
+    }
+  });
+
+  fox.addEventListener('contextmenu', e => {
+    e.preventDefault();
+    openMenu(e.clientX, e.clientY);
+  });
+
+  fox.addEventListener('keydown', e => {
+    if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); hello(); }
+    else if(e.key === 'Escape'){ closeMenu(); bubble.classList.remove('show'); }
+  });
+
+  // 快捷按钮
+  document.getElementById('bar').addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    e.stopPropagation();
+    const act = btn.dataset.act;
+    if(act === 'eat') feed();
+    else if(act === 'coat') switchCoat();
+    else if(act === 'rest') rest();
+  });
+
+  // ---------- 右键菜单 ----------
+  function openMenu(x, y){
+    updateMenu();
+    menu.classList.add('open');
+    const r = menu.getBoundingClientRect();
+    const nx = Math.min(x, window.innerWidth - r.width - 10);
+    const ny = Math.min(y, window.innerHeight - r.height - 10);
+    menu.style.left = Math.max(8, nx) + 'px';
+    menu.style.top  = Math.max(8, ny) + 'px';
+    menu.querySelector('button').focus({preventScroll:true});
+  }
+  function closeMenu(){ menu.classList.remove('open'); }
+  document.addEventListener('pointerdown', e => {
+    if(!menu.contains(e.target)) closeMenu();
+  });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeMenu(); });
+  menu.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if(!btn) return;
+    if(btn.dataset.coat){ setCoat(btn.dataset.coat); }
+    else{
+      const act = btn.dataset.act;
+      if(act === 'eat') feed();
+      else if(act === 'pat') pat();
+      else if(act === 'wave') wave();
+      else if(act === 'tickle') tickle();
+      else if(act === 'rest') rest();
+      else if(act === 'quiet') setQuiet(!style.quiet);
+    }
+    closeMenu();
+  });
+
+  // ---------- 靠近挥手 & 闲置打盹 ----------
+  stage.addEventListener('pointermove', e => {
+    const r = fox.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    const d = Math.hypot(e.clientX - cx, e.clientY - cy);
+    const scale = r.width / DESIGN;
+    const now = Date.now();
+    const isNear = d < NEAR_R * scale;
+    if(isNear){
+      lastActive = now;
+      if(!near && now - lastWave > WAVE_COOLDOWN && action === 'idle' && !asleep && !style.quiet && e.pointerType !== 'touch'){
+        lastWave = now;
+        play('wave');
+      }
+    }
+    near = isNear;
+  });
+  stage.addEventListener('pointerleave', () => { near = false; });
+
+  setInterval(() => {
+    if(style.quiet || asleep || action !== 'idle') return;
+    if(Date.now() - lastActive > IDLE_MS) sleep();
+  }, 1000);
+
+  // ---------- 预加载与启动 ----------
+  function preloadCoat(coat){
+    ['idle','wave','pat','eat','tickle','hop','land','sleep','drag'].forEach(n => { new Image().src = assetUrl(coat, n); });
+  }
+
+  window.addEventListener('resize', () => {
+    const x = parseFloat(fox.style.left) || 0;
+    const y = parseFloat(fox.style.top) || 0;
+    place(x, y);
+  });
+
+  // 初始化
+  initialPlace();
+  toIdle();
+  updateMenu();
+  preloadCoat(style.coat);
+  setTimeout(() => { if(!style.quiet) preloadCoat(style.coat === 'snow' ? 'ember' : 'snow'); }, 1200);
+  setTimeout(() => showBubble('旅行者，咱们出发吧！烤饼带了两块，给你留了大的。', 4600), 900);
+  setTimeout(() => { if(action === 'idle' && !asleep) play('wave'); }, 1400);
+})();
+</script>
+</body>
+</html>

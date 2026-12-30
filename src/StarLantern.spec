@@ -2,10 +2,11 @@
 from PyInstaller.utils.hooks import collect_data_files
 from PyInstaller.utils.hooks import collect_dynamic_libs
 
-datas = [('windows_capture_LICENSE.txt','.'),('星灯人设.md','.'),('tiles.json','.'),('atlas.json','.'),('fox*.png','.'),('lamp*.png','.'),('night.png','.'), ('demo.json', '.'), ('snow.json', '.')]
+datas = [('../licenses/windows_capture_LICENSE.txt','.'),('星灯人设.md','.'),('tiles.json','.'),('atlas.json','.'),('fox*.png','.'),('lamp*.png','.'),('night.png','.'), ('demo.json', '.'), ('snow.json', '.')]
 binaries = []
 datas += [('layers.json','.'),('regions.npz','.')]
-datas += [(f,'.') for f in ('sounddevice-LICENSE.txt','fbank-LICENSE.txt','meadow.png','panel_ids.json','portraits.pack','catalog.pack','miao-plugin-LICENSE.txt','guide_data.json','abyss.json','reference.json','builds.txt','parties.txt','genshin-db-LICENSE.txt')]
+datas += [(f,'.') for f in ('meadow.png','panel_ids.json','portraits.pack','catalog.pack','guide_data.json','abyss.json','reference.json','builds.txt','parties.txt')]
+datas += [(f,'.') for f in ('../licenses/sounddevice-LICENSE.txt','../licenses/fbank-LICENSE.txt','../licenses/miao-plugin-LICENSE.txt','../licenses/genshin-db-LICENSE.txt')]
 datas += collect_data_files('rapidocr_onnxruntime')
 binaries += collect_dynamic_libs('onnxruntime')
 

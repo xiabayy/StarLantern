@@ -2,6 +2,8 @@
 import csv,sqlite3,sys,tempfile,zipfile
 from pathlib import Path
 from itertools import product
+ROOT=Path(__file__).resolve().parents[1]
+if str(ROOT/"src") not in sys.path: sys.path.insert(0,str(ROOT/"src"))
 import growth as db
 import archive_data as a
 import winter
@@ -51,9 +53,9 @@ def export(dest):
         conn.commit()
         assert conn.execute('pragma integrity_check').fetchone()[0]=='ok'
         conn.close()
-        root=Path(__file__).parent
-        (out/'使用说明.txt').write_text('先打开「实战阵容.csv」，用表格软件筛选成员或次数。也可以用 SQLite 查询全部表。\n\n'+(root/'架构说明.md').read_text(encoding='utf8').split('## 圣遗物、养成和配队')[0],encoding='utf-8-sig')
+        root=ROOT
+        (out/'使用说明.txt').write_text('先打开「实战阵容.csv」，用表格软件筛选成员或次数。也可以用 SQLite 查询全部表。\n\n'+(root/'docs'/'架构说明.md').read_text(encoding='utf8').split('## 圣遗物、养成和配队')[0],encoding='utf-8-sig')
         with zipfile.ZipFile(dest,'w',zipfile.ZIP_DEFLATED) as z:
             for file in sorted(out.iterdir()):z.write(file,file.name)
-            z.write(root/'genshin-db-LICENSE.txt','genshin-db-LICENSE.txt')
+            z.write(root/'licenses'/'genshin-db-LICENSE.txt','genshin-db-LICENSE.txt')
 if __name__=='__main__':export(sys.argv[1])

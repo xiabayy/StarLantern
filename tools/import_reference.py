@@ -6,7 +6,7 @@ from collections import Counter
 def plain(text):
     return re.sub(r'\n{2,}','\n',text.replace('**','').replace('\r','')).strip()
 def extract(src):
-    base=Path(__file__).resolve().parent
+    base=Path(__file__).resolve().parents[1]/'src'
     people=json.loads((base/'guide_data.json').read_bytes())['people']
     skills={};weapons={};sets={}
     for key,t in src['talents'].items():

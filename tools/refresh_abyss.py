@@ -31,7 +31,7 @@ def collect(cache):
 
 def build(cache):
     source=collect(cache)
-    root=Path(__file__).resolve().parent
+    root=Path(__file__).resolve().parents[1]/'src'
     known=set(json.loads((root/'guide_data.json').read_bytes())['people'])|{'旅行者'}
     teams={};total=0
     roster={k['name']:[k['use'],k['own'],k['use_rate']] for k in source['result'][1]}
