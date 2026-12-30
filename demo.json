@@ -1,0 +1,121 @@
+[
+  {
+    "id": "demo-1",
+    "revision": 1,
+    "quest": "回廊灯阵",
+    "aliases": [
+      "回廊的灯"
+    ],
+    "objective": "点亮入口的三盏灯",
+    "region": "测试区",
+    "location_label": "入口",
+    "hints": {
+      "L1": "看看灯座附近的地面，有什么不同？",
+      "L2": "先点亮只有一道刻痕的灯。"
+    },
+    "steps": [
+      "按地面刻痕从少到多，依次点亮一、二、三道刻痕的灯。"
+    ],
+    "pitfalls": [],
+    "source": {
+      "label": "自编示例",
+      "ref": "local:demo-1"
+    },
+    "verified_for": "demo",
+    "status": "verified"
+  },
+  {
+    "id": "demo-2",
+    "revision": 1,
+    "quest": "回廊灯阵",
+    "aliases": [
+      "回廊的灯"
+    ],
+    "objective": "打开水门",
+    "region": "测试区",
+    "location_label": "水池旁",
+    "hints": {
+      "L1": "水里倒映着什么？",
+      "L2": "站在石桥中央，观察倒影中的亮点。"
+    },
+    "steps": [
+      "面向水门，按倒影从左到右依次点亮蓝、白、金三盏灯。"
+    ],
+    "pitfalls": [],
+    "source": {
+      "label": "自编示例",
+      "ref": "local:demo-2"
+    },
+    "verified_for": "demo",
+    "status": "verified"
+  },
+  {
+    "id": "demo-3",
+    "revision": 1,
+    "quest": "风铃庭院",
+    "aliases": [],
+    "objective": "唤醒风铃",
+    "region": "测试区",
+    "location_label": "西门",
+    "hints": {
+      "L1": "听听院子里的声音。",
+      "L2": "先敲最低音的那只风铃。"
+    },
+    "steps": [
+      "从低音到高音依次敲响三只风铃。"
+    ],
+    "pitfalls": [],
+    "source": {
+      "label": "自编示例",
+      "ref": "local:demo-3"
+    },
+    "verified_for": "demo",
+    "status": "verified"
+  },
+  {
+    "id": "demo-4",
+    "revision": 1,
+    "quest": "风铃庭院",
+    "aliases": [],
+    "objective": "开启石门",
+    "region": "测试区",
+    "location_label": "东门",
+    "hints": {
+      "L1": "门框上的花纹和什么相似？",
+      "L2": "找一块刻着月牙的踏板。"
+    },
+    "steps": [
+      "依次踩下月牙、星星和太阳踏板。"
+    ],
+    "pitfalls": [],
+    "source": {
+      "label": "自编示例",
+      "ref": "local:demo-4"
+    },
+    "verified_for": "demo",
+    "status": "verified"
+  },
+  {
+    "id": "demo-5",
+    "revision": 1,
+    "quest": "雾中航标",
+    "aliases": [],
+    "objective": "找到航道",
+    "region": "测试区",
+    "location_label": "码头",
+    "hints": {
+      "L1": "留意雾里的闪光。",
+      "L2": "朝连续闪两次的灯塔前进。"
+    },
+    "steps": [
+      "经过双闪灯塔后右转，沿白色浮标抵达港口。"
+    ],
+    "pitfalls": [],
+    "source": {
+      "label": "自编示例",
+      "ref": "local:demo-5"
+    },
+    "verified_for": "demo",
+    "status": "verified"
+  }
+]

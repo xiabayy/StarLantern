@@ -1,0 +1,93 @@
+[
+  {
+    "id": "dragonspine-1",
+    "revision": 1,
+    "quest": "山中之物",
+    "aliases": [
+      "覆雪之路",
+      "雪山碎片"
+    ],
+    "region": "龙脊雪山",
+    "objective": "调查奇怪的冰",
+    "location_label": "覆雪之路",
+    "hints": {
+      "L1": "附近的红色矿石和普通矿石不一样。",
+      "L2": "击碎深赤之石，拾取后马上攻击坚冰。"
+    },
+    "steps": [
+      "沿着坚冰周围寻找四处深赤之石。",
+      "每次拾取后用下一击打冰，重复四次。",
+      "冰消失后与碎片交互。"
+    ],
+    "pitfalls": [
+      "拿到红石后先别打怪。"
+    ],
+    "verified_for": "2021 资料",
+    "status": "verified",
+    "source": {
+      "label": "大天狗的夫人 · 游民星空（历史攻略）",
+      "ref": "https://www.gamersky.com/handbook/202112/1445265.shtml"
+    }
+  },
+  {
+    "id": "dragonspine-2",
+    "revision": 1,
+    "quest": "山中之物",
+    "aliases": [
+      "雪葬之都·近郊",
+      "雪山碎片"
+    ],
+    "region": "龙脊雪山",
+    "objective": "解冻所有碎片",
+    "location_label": "雪葬之都·近郊",
+    "hints": {
+      "L1": "观察机关启动后仙灵的移动路线。",
+      "L2": "记下仙灵经过五个冰元素方碑的先后。"
+    },
+    "steps": [
+      "按仙灵的路线依次用冰元素激活方碑。",
+      "击败遗迹敌人，进入冰层下的空间。",
+      "引导两只仙灵归位，其中一只需要融化雪堆才能找到。",
+      "收集铁门内外的深赤之石，逐次击冰，再启动碎片。"
+    ],
+    "pitfalls": [
+      "找不到仙灵时逐个检查雪堆。"
+    ],
+    "verified_for": "2021 资料",
+    "status": "verified",
+    "source": {
+      "label": "大天狗的夫人 · 游民星空（历史攻略）",
+      "ref": "https://www.gamersky.com/handbook/202112/1445265.shtml"
+    }
+  },
+  {
+    "id": "dragonspine-3",
+    "revision": 1,
+    "quest": "山中之物",
+    "aliases": [
+      "星荧洞窟",
+      "雪山碎片"
+    ],
+    "region": "龙脊雪山",
+    "objective": "解冻所有碎片",
+    "location_label": "星荧洞窟",
+    "hints": {
+      "L1": "先去洞窟底部，留意冰前的屏障。",
+      "L2": "完成坚冰前方的限时战斗，先解除屏障。"
+    },
+    "steps": [
+      "到达洞底，做好保暖和战斗准备。",
+      "完成限时挑战，再找冰前和后方通道里的红石。",
+      "击碎通道边的碎石堆找齐红石，逐次拾取击冰，共四次，最后启动碎片。"
+    ],
+    "pitfalls": [
+      "水边容易被冻结。"
+    ],
+    "verified_for": "2021 资料",
+    "status": "verified",
+    "source": {
+      "label": "大天狗的夫人 · 游民星空（历史攻略）",
+      "ref": "https://www.gamersky.com/handbook/202112/1445265_2.shtml"
+    }
+  }
+]

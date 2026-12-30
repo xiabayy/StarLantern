@@ -1,0 +1,93 @@
+{
+ "2": {
+  "name": "提瓦特大地图",
+  "mapVersion": "bd70cde160dbd523926208d9fa8961a1",
+  "origin": [
+   24207,
+   16411
+  ],
+  "minZoom": -4,
+  "totalSize": [
+   36864,
+   32768
+  ]
+ },
+ "7": {
+  "name": "渊下宫",
+  "mapVersion": "2d0a83cf40ca8f5a2ef0b1a5199fc407",
+  "origin": [
+   1849,
+   1779
+  ],
+  "minZoom": -4,
+  "totalSize": [
+   4096,
+   4096
+  ]
+ },
+ "9": {
+  "name": "层岩巨渊·地下矿区",
+  "mapVersion": "96733f1194aed673f3cdafee4f56b2d2",
+  "origin": [
+   2016,
+   1956
+  ],
+  "minZoom": -4,
+  "totalSize": [
+   4096,
+   4096
+  ]
+ },
+ "34": {
+  "name": "旧日之海",
+  "mapVersion": "9af6a4747bab91f96c598f8e8a9b7ce5",
+  "origin": [
+   2144,
+   2140
+  ],
+  "minZoom": -4,
+  "totalSize": [
+   4096,
+   4096
+  ]
+ },
+ "36": {
+  "name": "远古圣山",
+  "mapVersion": "bb19ccbed47e8d9dca730050219d0b90",
+  "origin": [
+   2200,
+   1823
+  ],
+  "minZoom": -4,
+  "totalSize": [
+   4096,
+   4096
+  ]
+ },
+ "37": {
+  "name": "空之神殿",
+  "mapVersion": "03b79379a7f32cee23e5fed9e6a41e38",
+  "origin": [
+   1515,
+   1416
+  ],
+  "minZoom": -2,
+  "totalSize": [
+   3072,
+   3072
+  ]
+ },
+ "40": {
+  "name": "霜月",
+  "mapVersion": "ddd32df1233f47e4f6dd5bbf7294112f",
+  "origin": [
+   2617,
+   4155
+  ],
+  "minZoom": -3,
+  "totalSize": [
+   10240,
+   8192
+  ]
+ }
+}
